@@ -15,7 +15,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 OUT_PATH = "/output/entry.png"
 SIZE = 1024
 
@@ -41,7 +41,18 @@ BEST = "B"
 
 
 def font(name, size):
-    return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+    """Load a bundled font from the repo's fonts/ dir.
+
+    Falls back to Pillow's built-in default font so the program never
+    crashes just because a font file is unreadable.
+    """
+    try:
+        return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+    except (OSError, IOError):
+        try:
+            return ImageFont.load_default(size=size)
+        except TypeError:  # Pillow lama: load_default() tanpa argumen size
+            return ImageFont.load_default()
 
 
 def text_c(draw, cx, y, s, fnt, fill, spacing=0):
